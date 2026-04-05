@@ -61,7 +61,7 @@ export const useMoviesStore = create((set, get) => ({
         }
     },
 
-    markMovie: async (movie, type) => {
+    markMovie: async (movie, type, rating = null) => {
         const currentMovies = get().movies;
         set({ movies: currentMovies.slice(1) }); // optimistically remove it
         
@@ -71,7 +71,9 @@ export const useMoviesStore = create((set, get) => ({
             const token = useAuthStore.getState().token;
             await axios.post(`${API_URL}/user/action`, {
                 movieId: movie.id,
-                type: type
+                type: type,
+                rating: rating,
+                genres: movie.genre_ids
             }, {
                 headers: { Authorization: `Bearer ${token}` }
             });

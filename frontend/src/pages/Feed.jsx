@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useMoviesStore } from '../store/useMovies';
 import SwipeCard from '../components/SwipeCard';
-import { Loader2, Settings2, Sparkles } from 'lucide-react';
+import { Loader2, Settings2, Sparkles, Star, StarHalf } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Feed() {
     const { movies, loading, fetchMovies, swipeMovie, markMovie } = useMoviesStore();
     const [mood, setMood] = useState('');
     const [duration, setDuration] = useState('');
+    const [ratingTarget, setRatingTarget] = useState(null);
+    const [ratingValue, setRatingValue] = useState(3.5);
 
     useEffect(() => {
         if (movies.length === 0) {
@@ -78,8 +81,11 @@ export default function Feed() {
                         <SwipeCard 
                             key={`${movie.id}-${index}`} 
                             movie={movie} 
-                            onSwipe={(m, dir) => dir === 'right' ? markMovie(m, 'saved') : swipeMovie(m, 'left')}
-                            onAction={markMovie}
+                            onSwipe={swipeMovie}
+                            onAction={(m, type) => {
+                                if (type === 'saved') markMovie(m, 'saved');
+                                if (type === 'watched') setRatingTarget(m);
+                            }}
                         />
                     ))
                 ) : (
@@ -98,6 +104,51 @@ export default function Feed() {
             <div className="absolute bottom-20 text-center w-full text-xs text-gray-500 z-10 pointer-events-none">
                 Swipe left to Pass. Swipe right to Like.
             </div>
+
+            {/* Quick Rating Modal Overlap */}
+            <AnimatePresence>
+                {ratingTarget && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: 50, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.9 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+                        onClick={() => setRatingTarget(null)}
+                    >
+                        <div 
+                            className="bg-surface/95 backdrop-blur-xl border border-primary/30 p-6 rounded-3xl shadow-[0_-10px_40px_rgba(255,165,0,0.3)] text-center max-w-sm w-full relative h-[450px]"
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <img src={`https://image.tmdb.org/t/p/w500${ratingTarget.poster_path}`} className="w-24 rounded-lg mx-auto mb-4 shadow-xl -mt-12" alt="poster" />
+                            <h3 className="font-bold text-lg text-white mb-1">Rate "{ratingTarget.title}"</h3>
+                            <p className="text-xs text-gray-400 mb-6">You saw this! Add your rating.</p>
+                            
+                            <div className="flex justify-center gap-1 mb-4 text-yellow-400">
+                                {[1,2,3,4,5].map(star => {
+                                    if (ratingValue >= star) return <Star key={star} fill="currentColor" size={38} className="drop-shadow-lg" />;
+                                    if (ratingValue >= star - 0.5) return <StarHalf key={star} fill="currentColor" size={38} className="drop-shadow-lg" />;
+                                    return <Star key={star} size={38} className="text-gray-600" />;
+                                })}
+                            </div>
+
+                            <input 
+                                type="range" min="0.5" max="5" step="0.5" 
+                                value={ratingValue} 
+                                onChange={e => setRatingValue(parseFloat(e.target.value))} 
+                                className="w-full accent-primary h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer mb-6"
+                            />
+
+                            <button 
+                                onClick={() => { markMovie(ratingTarget, 'watched', ratingValue); setRatingTarget(null); }}
+                                className="w-full py-3 bg-gradient-to-r from-primary to-orange-500 rounded-xl text-white font-bold shadow-lg"
+                            >
+                                Submit Rating ({ratingValue})
+                            </button>
+                            <button className="mt-4 text-gray-400 text-xs hover:text-white" onClick={() => setRatingTarget(null)}>Cancel</button>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
