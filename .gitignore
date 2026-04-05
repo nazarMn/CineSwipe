@@ -1,0 +1,43 @@
+# --- Залежності (Найважливіше) ---
+node_modules/
+jspm_packages/
+.pnp
+.pnp.js
+
+# --- Результати зборки (Build) ---
+dist/
+build/
+.next/
+out/
+.docusaurus/
+.cache/
+server/static/
+
+# --- Логи ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# --- Екологічні змінні (Секрети) ---
+# НІКОЛИ не заливай їх у репозиторій
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env.bak
+
+# --- Налаштування редакторів ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- Системні файли ---
+.DS_Store
+Thumbs.db
