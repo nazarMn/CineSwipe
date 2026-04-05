@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuth';
 import axios from 'axios';
 
 export default function Auth() {
+    const navigate = useNavigate();
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -17,6 +19,7 @@ export default function Auth() {
             const res = await axios.post(`/api/auth/${endpoint}`, { email, password });
             
             login(res.data.user, res.data.token);
+            navigate('/', { replace: true });
         } catch (err) {
             setError(err.response?.data?.message || 'Authentication failed');
         }

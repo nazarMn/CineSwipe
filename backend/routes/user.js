@@ -98,6 +98,26 @@ router.post('/action', auth, async (req, res) => {
     }
 });
 
+// Remove a movie from lists
+router.delete('/action/:movieId/:type', auth, async (req, res) => {
+    try {
+        const { movieId, type } = req.params;
+        const numId = parseInt(movieId);
+        const user = await User.findById(req.user.id);
+        
+        if (type === 'saved') {
+            user.savedMovies = user.savedMovies.filter(id => id !== numId);
+        } else if (type === 'watched') {
+            user.watchedMovies = user.watchedMovies.filter(id => id !== numId);
+            user.ratings.delete(movieId);
+        }
+        await user.save();
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Get profile and populated lists
 router.get('/profile', auth, async (req, res) => {
     try {

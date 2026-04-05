@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useAuthStore } from '../store/useAuth';
-import { Bookmark, Eye, Heart, XCircle, Star, StarHalf } from 'lucide-react';
+import { Bookmark, Eye, Heart, XCircle, Star, StarHalf, Trash2, Loader2 } from 'lucide-react';
 
 export default function Lists() {
     const [profile, setProfile] = useState(null);
@@ -24,7 +24,27 @@ export default function Lists() {
         fetchProfile();
     }, [token]);
 
-    if (loading) return <div className="h-screen flex items-center justify-center text-white">Loading...</div>;
+    const removeMovie = async (movieId, type) => {
+        // Optimistic UI update
+        setProfile(prev => {
+            const listKey = type === 'saved' ? 'savedMovies' : 'watchedMovies';
+            return {
+                ...prev,
+                [listKey]: prev[listKey].filter(m => m.id !== movieId)
+            };
+        });
+        
+        try {
+            await axios.delete(`/api/user/action/${movieId}/${type}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+        } catch (err) {
+            console.error("Failed to delete movie", err);
+            // Optionally could trigger a re-fetch here if it fails
+        }
+    };
+
+    if (loading) return <div className="h-screen flex flex-col items-center justify-center text-primary"><Loader2 className="animate-spin w-10 h-10 mb-4" />Loading Profile...</div>;
     if (!profile) return <div className="h-screen flex items-center justify-center text-white">Failed to load profile.</div>;
 
     const MovieGrid = ({ title, icon: Icon, movies }) => (
@@ -37,13 +57,21 @@ export default function Lists() {
             ) : (
                 <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                     {movies.map(m => (
-                        <div key={m.id} className="relative group rounded-lg overflow-hidden border border-white/10">
+                        <div key={m.id} className="relative group rounded-lg overflow-hidden border border-white/10 shadow-lg bg-black">
                             <img 
                                 src={`https://image.tmdb.org/t/p/w500${m.poster_path}`} 
                                 alt={m.title} 
-                                className="w-full h-auto aspect-[2/3] object-cover transition-transform group-hover:scale-105"
+                                className="w-full h-auto aspect-[2/3] object-cover transition-transform group-hover:scale-105 opacity-90 group-hover:opacity-60"
                                 loading="lazy"
                             />
+                            
+                            <button 
+                                onClick={() => removeMovie(m.id, title === 'Saved for Later' ? 'saved' : 'watched')}
+                                className="absolute top-2 left-2 bg-black/80 backdrop-blur-md p-1.5 md:p-2 rounded-full border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-white transition-all z-20 opacity-0 group-hover:opacity-100 focus:opacity-100 active:scale-90"
+                                title="Remove Movie"
+                            >
+                                <Trash2 size={16} />
+                            </button>
                             {m.userRating && (
                                 <div className="absolute top-2 right-2 bg-black/80 backdrop-blur-md px-2 py-1 rounded border border-yellow-500/50 flex items-center gap-1 text-yellow-400 font-bold text-xs">
                                     {m.userRating} <Star fill="currentColor" size={10} />
