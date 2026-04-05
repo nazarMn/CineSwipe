@@ -85,9 +85,9 @@ export default function Catalog() {
                                     className="w-full h-full object-cover aspect-[2/3] transition-transform group-hover:scale-105"
                                     onError={(e) => e.target.src='https://via.placeholder.com/500x750?text=No+Poster'}
                                 />
-                                <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center">
-                                    <h3 className="text-white font-bold text-sm mb-2">{m.title}</h3>
-                                    <p className="text-xs text-primary mb-3">Click to Rate / Save</p>
+                                <div className="absolute inset-0 sm:bg-black/70 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-end sm:justify-center p-2 sm:p-4 text-center bg-gradient-to-t from-black/90 via-black/40 to-transparent sm:bg-none">
+                                    <h3 className="text-white font-bold text-[10px] sm:text-sm mb-0 sm:mb-2 line-clamp-2">{m.title}</h3>
+                                    <p className="text-[9px] sm:text-xs text-primary sm:mb-3 hidden sm:block">Click to Rate / Save</p>
                                 </div>
                             </div>
                         ))}

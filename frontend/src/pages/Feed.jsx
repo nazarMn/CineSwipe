@@ -76,8 +76,8 @@ export default function Feed() {
                         <p>Finding perfect movies...</p>
                     </div>
                 ) : movies.length > 0 ? (
-                    // We render from bottom to top so the first movie is visually on top
-                    [...movies].reverse().map((movie, index) => (
+                    // We render from bottom to top so the first movie is visually on top. Slicing limits DOM nodes to prevent lag.
+                    [...movies].slice(0, 3).reverse().map((movie, index) => (
                         <SwipeCard 
                             key={`${movie.id}-${index}`} 
                             movie={movie} 

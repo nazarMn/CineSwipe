@@ -55,7 +55,7 @@ export default function Lists() {
             {movies.length === 0 ? (
                 <p className="text-sm text-gray-400">No movies here yet.</p>
             ) : (
-                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                     {movies.map(m => (
                         <div key={m.id} className="relative group rounded-lg overflow-hidden border border-white/10 shadow-lg bg-black">
                             <img 
@@ -67,18 +67,20 @@ export default function Lists() {
                             
                             <button 
                                 onClick={() => removeMovie(m.id, title === 'Saved for Later' ? 'saved' : 'watched')}
-                                className="absolute top-2 left-2 bg-black/80 backdrop-blur-md p-1.5 md:p-2 rounded-full border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-white transition-all z-20 opacity-0 group-hover:opacity-100 focus:opacity-100 active:scale-90"
+                                className="absolute top-1 left-1 sm:top-2 sm:left-2 bg-black/80 backdrop-blur-md p-1.5 rounded-full border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-white transition-all z-20 opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 active:scale-90"
                                 title="Remove Movie"
                             >
-                                <Trash2 size={16} />
+                                <Trash2 size={14} className="sm:w-4 sm:h-4" />
                             </button>
                             {m.userRating && (
-                                <div className="absolute top-2 right-2 bg-black/80 backdrop-blur-md px-2 py-1 rounded border border-yellow-500/50 flex items-center gap-1 text-yellow-400 font-bold text-xs">
+                                <div className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-black/80 backdrop-blur-md px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-yellow-500/50 flex items-center gap-1 text-yellow-400 font-bold text-[10px] sm:text-xs z-20">
                                     {m.userRating} <Star fill="currentColor" size={10} />
                                 </div>
                             )}
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <span className="text-white text-xs font-semibold px-2 text-center">{m.title}</span>
+                            <div className="absolute inset-0 sm:bg-black/60 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity flex items-end sm:items-center justify-center pointer-events-none">
+                                <div className="w-full bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-8 pb-2 px-1 sm:bg-none sm:p-0">
+                                    <span className="block text-white text-[10px] sm:text-xs font-semibold px-1 text-center line-clamp-2">{m.title}</span>
+                                </div>
                             </div>
                         </div>
                     ))}

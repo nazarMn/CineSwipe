@@ -69,7 +69,7 @@ export default function Trainer() {
                 {loading && movies.length === 0 ? (
                     <Loader2 className="animate-spin text-secondary w-10 h-10" />
                 ) : movies.length > 0 ? (
-                    [...movies].reverse().map((movie, index) => (
+                    [...movies].slice(0, 3).reverse().map((movie, index) => (
                         <SwipeCard 
                             key={`${movie.id}-${index}`} 
                             movie={movie} 
