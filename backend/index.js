@@ -38,16 +38,17 @@ app.use((req, res) => {
     res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
 });
 
-// Database connection & Server start
+// Server Start
 const PORT = process.env.PORT || 4000;
-
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('Connected to MongoDB');
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((error) => {
-    console.error('MongoDB connection error:', error);
-  });
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    
+    // Database connection
+    if (!process.env.MONGO_URI) {
+        console.error('FATAL: MONGO_URI is not defined in environment variables! Please add it in the Render Dashboard.');
+    } else {
+        mongoose.connect(process.env.MONGO_URI)
+            .then(() => console.log('Connected to MongoDB'))
+            .catch((error) => console.error('MongoDB connection error:', error));
+    }
+});
